@@ -22,6 +22,7 @@ $PY $ROOT/scripts/gmail_cli.py --root $ROOT profile <account>        # proves th
 $PY $ROOT/scripts/gmail_cli.py --root $ROOT labels <account>         # name → id map
 $PY $ROOT/scripts/gmail_cli.py --root $ROOT search <account> --query '...' --max 150
 $PY $ROOT/scripts/gmail_cli.py --root $ROOT ensure-label <account> 'AI/reviewed'
+$PY $ROOT/scripts/gmail_cli.py --root $ROOT hide-label <account> 'AI/reviewed'    # hidden in the message list, still searchable
 $PY $ROOT/scripts/gmail_cli.py --root $ROOT apply <account> --plan plan.json --dry-run   # then without --dry-run
 ```
 
@@ -44,8 +45,9 @@ Read both before every run. `rules.md` is authoritative over your own judgment: 
 
 There is no local state to keep in sync. The mailbox remembers what has been done to it:
 
-- Every message this skill examines gets `AI/reviewed`. That is what keeps the next sweep from re-reading it.
+- Every message this skill examines gets `AI/reviewed`. That is what keeps the next sweep from re-reading it. It is bookkeeping, not a signal for Christian, so the label is **hidden in the message list** (`gmail_cli.py hide-label <account> 'AI/reviewed'`); it still works in searches. Run `hide-label` on any account where it shows.
 - Every message this skill **archives** also gets a category label (`AI Assist`, `Receipts`, `Job Application`). The category label on an archived message is what makes the review mode possible.
+- Every message this skill **keeps** also gets a visible label saying why: `Needs Attention`, `Needs Follow-up`, or `FYI` (`OTHER`: kept because nothing clearly fit). A kept message with no visible label means the sweep has not reached it yet. (2026-11-27, Christian: mail marked reviewed but left in the inbox with no reason was confusing.)
 
 So the work queue for a sweep is exactly:
 
@@ -78,7 +80,7 @@ Identical to sweep through step 5, then stop. Print one table — sender, subjec
    | `JOB_APP_NO_ACTION` | `Job Application` | Yes |
    | `JOB_APP_FOLLOWUP` | `Job Application` + `Needs Follow-up` | **No** |
    | `NEEDS_ATTENTION` | `Needs Attention` | **No** |
-   | `OTHER` | — | **No** |
+   | `OTHER` | `FYI` | **No** |
 
    The two `JOB_APP_*` categories are only available on accounts with `job_apps: true`. On every other account, a job email is just `MARKETING` or `NEEDS_ATTENTION` like anything else.
 
@@ -86,7 +88,7 @@ Identical to sweep through step 5, then stop. Print one table — sender, subjec
 
 5. **The uncertainty rule, which outranks everything above:** when you are not confident, choose `NEEDS_ATTENTION` or `OTHER`. Never assign `MARKETING`, `RECEIPT`, `NOTIFICATION`, or `COLD_OUTREACH` on a guess. Missing a real email costs the user far more than leaving junk in the inbox for another six hours. If a batch comes back with more than about a third of its messages archived-by-category and the mailbox does not obviously warrant it, stop and report rather than acting. **Exception: the first sweep on a mailbox** — when `AI/reviewed` has zero messages, the queue is a backlog and a high archive share is expected; run the dry run instead, and let the user confirm it, which is what waives the check.
 
-6. **Apply the actions.** One plan entry per thread: add the category label and `AI/reviewed`, remove `INBOX` when the category archives, and remove any stale category labels a previous pass left behind. `apply` modifies every message in the thread with one `messages.modify` call each.
+6. **Apply the actions.** One plan entry per thread: add the category label (`FYI` for `OTHER`) and `AI/reviewed`, remove `INBOX` when the category archives, and remove any stale category labels a previous pass left behind. `apply` modifies every message in the thread with one `messages.modify` call each.
 
 7. **Log the decisions** to `decisions/YYYY-MM.md` next to this skill — one line per message: date, account, category, rule name or `ai`, sender, truncated subject. Append; never rewrite. This is the only record of why something was archived, and review mode reads it.
 
@@ -102,7 +104,7 @@ Run weekly. The whole point is that a mistake gets fixed permanently instead of 
    - `label:"Receipts" in:inbox` and `label:"Job Application" in:inbox` — same signal for the other archiving categories.
    - `label:"AI Assist" is:starred` — archived, then starred. Also a miss.
 
-   A message the user moved back to the inbox is the correction. There is no survey to run and nothing to ask.
+   A message the user moved back to the inbox is the correction. There is no survey to run and nothing to ask. `Needs Attention`, `Needs Follow-up` and `FYI` are kept-in-inbox labels, so they are never a pull-back signal.
 
 2. **Find the false negatives.** Search `in:inbox label:AI/reviewed older_than:7d` for mail that was examined, kept, and then ignored for a week — a `NEEDS_ATTENTION` that plainly was not. Treat these as weaker evidence than a pull-back; a handful is normal.
 

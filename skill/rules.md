@@ -61,7 +61,8 @@ Also: anything time-sensitive about the user's own money, accounts, security, le
 travel, even when machine-generated. A password reset, a fraud alert, a flight change, or a payment
 failure is `NEEDS_ATTENTION`, never `NOTIFICATION`. **Never archived.**
 
-**OTHER** — does not clearly fit anything above, or you are not confident. **Never archived.**
+**OTHER** — does not clearly fit anything above, or you are not confident. Labelled `FYI` so the inbox shows
+why it was kept. **Never archived.**
 
 ### Edge cases
 
@@ -76,6 +77,13 @@ failure is `NEEDS_ATTENTION`, never `NOTIFICATION`. **Never archived.**
   template, even when the sender is a company address.
 - **A thread the user has replied to is `NEEDS_ATTENTION`** unless it is unmistakably closed. The user
   having participated is strong evidence they care.
+- **Vendor pricing, policy, terms and legal updates are `NOTIFICATION`** (archived, no label): "[Pricing
+  Update] Changes to Google Workspace API usage limits", "[Legal Update] Updates to Google Cloud Service
+  Specific Terms", "We're updating our Privacy Policy", "Changes to your plan's price". Broadcast notices of
+  a change, sent to every customer. The exception is a notice that needs **him** to act on **his** account
+  by a date (update a payment method, verify or lose access, a charge that will fail): that is
+  `NEEDS_ATTENTION`. Product or model shutdown notices ("Arc is sunsetting", "GPT-5 will shut down") are
+  not covered by this rule and are classified as before.
 - **Unsubscribe footers are not proof of `MARKETING`.** Plenty of transactional and account mail carries
   one.
 
@@ -88,6 +96,14 @@ email is a broken one.
 ## Change log
 
 Append a line here whenever review mode changes this file, so the reasoning survives.
+
+- *(2026-11-27)* Christian approved three label changes: `OTHER` keeps now get a visible `FYI` label;
+  `AI/reviewed` is hidden in the message list (still searchable); vendor pricing/policy/terms/legal
+  notices are `NOTIFICATION`. Why: of 106 kept, reviewed inbox emails over 14 days, 66 carried only
+  `AI/reviewed`, so the inbox looked like "reviewed but still here, no reason". Google Cloud pricing and
+  legal updates had been landing as `NEEDS_ATTENTION` and `OTHER`.
+  Backfilled `FYI` on the 75 reviewed, unlabelled emails then in the inboxes (conveyour 1, chri5tian 30,
+  campbell 44); nothing was archived by the backfill.
 
 - *(2026-09-07)* Dry run on chri5tian (88 threads). **Fixed** the Google security-alert rule: it matched on the subject only and would have archived a "new sign-in" alert about this very mailbox (the Python watcher has the same defect, `src/rule_filters.py:35`). **Added** four sender rules covering 46 of the 88: Upwork job alerts, LinkedIn application receipts, Reach nudges, and own-product test domains — the last one on Christian's say-so.
 

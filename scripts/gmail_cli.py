@@ -7,6 +7,7 @@ Reads .env and tokens/ from --root (default: this repo). Output is JSON on stdou
   gmail_cli.py profile <account>
   gmail_cli.py search  <account> --query 'in:inbox newer_than:30d' [--max 150]
   gmail_cli.py ensure-label <account> 'AI/reviewed'
+  gmail_cli.py hide-label <account> 'AI/reviewed'   # hide in message list (still searchable)
   gmail_cli.py apply   <account> --plan plan.json [--dry-run]
 
 <account> is the ACCOUNT_N_NAME from .env, or N itself.
@@ -75,6 +76,15 @@ def cmd_ensure_label(svc, a):
     print(json.dumps({'name': a.name, **r}))
 
 
+def cmd_hide_label(svc, a):
+    lid = svc.get_or_create_label(a.name)['labelId']
+    r = svc.service.users().labels().patch(userId='me', id=lid,
+                                           body={'messageListVisibility': 'hide'}).execute()
+    print(json.dumps({'name': r['name'], 'id': r['id'],
+                      'messageListVisibility': r.get('messageListVisibility'),
+                      'labelListVisibility': r.get('labelListVisibility')}))
+
+
 def cmd_apply(svc, a):
     plan = json.loads(Path(a.plan).read_text())
     api = svc.service.users()
@@ -129,6 +139,7 @@ def main():
         s = sub.add_parser(name); s.add_argument('account')
     s = sub.add_parser('search'); s.add_argument('account'); s.add_argument('--query', required=True); s.add_argument('--max', type=int, default=150)
     s = sub.add_parser('ensure-label'); s.add_argument('account'); s.add_argument('name')
+    s = sub.add_parser('hide-label'); s.add_argument('account'); s.add_argument('name')
     s = sub.add_parser('apply'); s.add_argument('account'); s.add_argument('--plan', required=True); s.add_argument('--dry-run', action='store_true')
     a = p.parse_args()
     svc, email = _load(Path(a.root), a.account)
