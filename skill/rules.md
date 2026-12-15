@@ -61,6 +61,18 @@ Also: anything time-sensitive about the user's own money, accounts, security, le
 travel, even when machine-generated. A password reset, a fraud alert, a flight change, or a payment
 failure is `NEEDS_ATTENTION`, never `NOTIFICATION`. **Never archived.**
 
+`NEEDS_ATTENTION` means he still has something to do **now**. Not `NEEDS_ATTENTION` (use `DIGEST`, so the
+roll-up ping still shows it):
+- a reminder, deadline or appointment whose date has passed; a confirmation, change or cancellation of
+  an appointment that is already settled;
+- a one-time code, verification link or password-reset link (used or not, it expires);
+- a routine "new sign-in / new device" alert. Still `NEEDS_ATTENTION`: password or recovery details
+  changed, account locked, suspended, closed or about to be lost, MFA turned off;
+- an older message about the same open issue as a newer one (an AWS past-due chain): only the newest
+  stays in the inbox;
+- government or insurer enrollment promos (HealthCare.gov "plans available") — only the final-deadline
+  notice is `NEEDS_ATTENTION`, and only until the deadline.
+
 **DIGEST** — real, non-junk mail he might want to know about but has nothing to do with: a human's "sounds
 good, safe travels", a newsletter he actually reads, an update on something he is involved in that asks
 nothing of him. Labelled `Digest`, **archived**, and listed in the sweep's roll-up ping so he still hears
@@ -102,6 +114,12 @@ find out it needs nothing.
 ## Change log
 
 Append a line here whenever review mode changes this file, so the reasoning survives.
+
+- *(2026-12-16)* Tightened `NEEDS_ATTENTION` (list under its definition). Why: after FYI was retired,
+  campbell still held 162 `Needs Attention` emails, mostly past appointments, used codes, routine sign-in
+  alerts and repeat billing notices. 134 of 144 threads were relabelled `Digest` and archived; 10 kept
+  (AWS suspension, Amazon account closed/on hold, Audible payment, health-enrollment deadline + agent,
+  Alicia's rental compliance, library bill, Sara Paine invite, Chris Campbell's micro-cap list).
 
 - *(2026-12-15)* Christian retired `OTHER`/`FYI`: "it either needs to be reviewed or it doesn't … it either
   needs to be archived … or it needs to be something that I'm going to get." Replaced by `DIGEST`
