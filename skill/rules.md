@@ -61,8 +61,13 @@ Also: anything time-sensitive about the user's own money, accounts, security, le
 travel, even when machine-generated. A password reset, a fraud alert, a flight change, or a payment
 failure is `NEEDS_ATTENTION`, never `NOTIFICATION`. **Never archived.**
 
-**OTHER** — does not clearly fit anything above, or you are not confident. Labelled `FYI` so the inbox shows
-why it was kept. **Never archived.**
+**DIGEST** — real, non-junk mail he might want to know about but has nothing to do with: a human's "sounds
+good, safe travels", a newsletter he actually reads, an update on something he is involved in that asks
+nothing of him. Labelled `Digest`, **archived**, and listed in the sweep's roll-up ping so he still hears
+about it. If there is any chance he has to reply or act, it is `NEEDS_ATTENTION`, not `DIGEST`.
+
+There is no `OTHER` / `FYI` category any more (2026-12-15). Every message either reaches him
+(`NEEDS_ATTENTION`, `JOB_APP_FOLLOWUP`) or is archived (everything else). Nothing is kept "just in case".
 
 ### Edge cases
 
@@ -90,12 +95,20 @@ why it was kept. **Never archived.**
 ### The tiebreak
 
 When two categories both fit, pick the one that keeps the message in the inbox. When no category clearly
-fits, `OTHER`. An inbox with ten pieces of junk left in it is a working system; an inbox missing one real
-email is a broken one.
+fits: if he might have to act, `NEEDS_ATTENTION`; if it is real but needs nothing from him, `DIGEST`. An
+inbox missing one real email is a broken one, but so is an inbox where everything kept needs reading to
+find out it needs nothing.
 
 ## Change log
 
 Append a line here whenever review mode changes this file, so the reasoning survives.
+
+- *(2026-12-15)* Christian retired `OTHER`/`FYI`: "it either needs to be reviewed or it doesn't … it either
+  needs to be archived … or it needs to be something that I'm going to get." Replaced by `DIGEST`
+  (archived, labelled `Digest`, rolled up into one phone ping per sweep). Why: kept-but-no-action mail never
+  left the inbox; on 2026-12-15 the inboxes held 76 / 101 / 295 (conveyour / chri5tian / campbell), almost
+  all reviewed keeps, 243 of campbell's unread. The FYI emails then in the inboxes were relabelled `Digest`
+  and archived.
 
 - *(2026-11-27)* Christian approved three label changes: `OTHER` keeps now get a visible `FYI` label;
   `AI/reviewed` is hidden in the message list (still searchable); vendor pricing/policy/terms/legal
