@@ -94,14 +94,7 @@ Identical to sweep through step 5, then stop. Print one table — sender, subjec
 
 8. **Report** per account: examined, rule-matched, classified, archived, and anything left in the inbox as `NEEDS_ATTENTION` or `JOB_APP_FOLLOWUP` — those, list individually with sender and subject, because they are the ones the user actually has to do something about.
 
-9. **Send the roll-up ping** (skip when the sweep archived no `DIGEST` mail and kept no new `NEEDS_ATTENTION`). One ntfy message for the whole sweep, all accounts together, so he hears about what was filed without opening an inbox:
-
-   ```bash
-   T=$(sed -n 's/^NTFY_TOPIC=//p' ~/.ai-toolkit/.env | head -1 | tr -d "'\"")
-   /usr/bin/curl -sS -H 'Title: Inbox roll-up' --data-binary @rollup.txt "https://ntfy.sh/$T"
-   ```
-
-   `rollup.txt`: first line `N need you: <account> <count>, …`, then `Filed for your info:` and one line per `DIGEST` message, `<account> · <sender name> — <subject, ≤60 chars>`, at most 15 lines then `+N more`. Never print the topic. If ntfy fails, say so in the report; the mail is already labelled `Digest`, so nothing is lost.
+9. **The roll-up ping is not this skill's job.** `scripts/rollup.py` reads the lines step 7 appended to `decisions/` and sends one ntfy ping ("Inbox roll-up": what needs him, what was filed as `DIGEST`). The Claude scheduled task `inbox-rollup-ping` runs it daily at 08:00 JST on the main Mac, so the ping arrives whichever tool ran the sweep. (2026-12-17: the Grok Bot runner applied the DIGEST rules but sent no ping for two days.) Step 7's log format is therefore load-bearing: `- date | account | CATEGORY | rule | sender | subject`.
 
 ## Mode: review — the learning loop
 

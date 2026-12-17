@@ -33,3 +33,4 @@ watcher.log
 
 # per-run sweep plans and results (message ids, subjects)
 data/plans/
+data/rollup-state.json
